@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#dc2626">
+<title>TendonPro Isometricos</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0f172a;color:#f8fafc;padding-bottom:82px;user-select:none}
+header{background:linear-gradient(135deg,#111827,#1e293b);padding:14px 16px;border-bottom:2px solid #dc2626;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.brand img{width:36px;height:36px;border-radius:9px}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:.3px}
+.brand span{font-size:11px;color:#94a3b8;display:block}
+.hdr-btns{display:flex;gap:6px}
+.btn-top{background:#dc2626;color:#fff;border:none;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer}
+.btn-sec{background:#334155;color:#f8fafc}
+.tabs{display:flex;overflow-x:auto;gap:6px;padding:10px 12px;background:#1e293b;border-bottom:1px solid #334155}
+.tab{background:#0f172a;color:#cbd5e1;border:1px solid #334155;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.tab.active{background:#dc2626;color:#fff;border-color:#dc2626}
+.container{padding:14px;max-width:600px;margin:auto}
+.card{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:14px;margin-bottom:14px}
+.ex-title{font-size:18px;font-weight:800;color:#fff}
+.ex-sub{font-size:12px;color:#94a3b8;margin-top:2px}
+.timer-box{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:14px;margin:12px 0;text-align:center}
+.phase{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#38bdf8}
+.phase.prep{color:#facc15}
+.phase.work{color:#ef4444}
+.phase.rest{color:#4ade80}
+.clock-row{display:flex;align-items:center;justify-content:center;gap:14px;margin:8px 0}
+.adj-btn{background:#1e293b;color:#f8fafc;border:1px solid #475569;width:48px;height:44px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer}
+.adj-btn:active{background:#dc2626}
+.clock{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums;min-width:110px}
+.meta{font-size:12px;color:#94a3b8;margin-bottom:10px}
+.ctrl-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{border:none;padding:11px 16px;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn-start{background:#16a34a;color:#fff;flex:1;justify-content:center}
+.btn-stop{background:#dc2626;color:#fff;flex:1;justify-content:center}
+.btn-reset{background:#334155;color:#fff}
+.prep-toggle{margin-top:10px;font-size:12px;color:#cbd5e1;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+.stage{background:#0b1120;border:1px solid #334155;border-radius:14px;padding:10px;text-align:center}
+svg{width:100%;max-width:280px;height:180px}
+.vinetas{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.vin{background:#0f172a;border:2px solid #334155;border-radius:10px;padding:8px 6px;font-size:11px;text-align:center;cursor:pointer;transition:.2s}
+.vin.active{border-color:#dc2626;background:#2a1215}
+.vin b{display:block;color:#f87171;margin-bottom:2px}
+.tips{margin-top:10px;font-size:13px;color:#cbd5e1;line-height:1.5}
+.nav-bar{position:fixed;bottom:0;left:0;right:0;background:#111827;border-top:1px solid #334155;display:flex;z-index:20}
+.nav-item{flex:1;padding:10px 4px;text-align:center;color:#94a3b8;font-size:11px;font-weight:700;cursor:pointer;border:none;background:none}
+.nav-item.active{color:#ef4444}
+.nav-item span{display:block;font-size:18px;margin-bottom:2px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+th,td{padding:8px;border-bottom:1px solid #334155;text-align:left}
+th{color:#f87171}
+.grid30{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.day{background:#0f172a;border:1px solid #334155;border-radius:10px;padding:12px 4px;text-align:center;font-weight:800;font-size:13px;cursor:pointer}
+.day.done{background:#15803d;border-color:#22c55e;color:#fff}
+footer{text-align:center;font-size:11px;color:#64748b;padding:16px}
+footer a{color:#94a3b8}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="icon-192.png" alt="Logo">
+    <div><h1>TendonPro Isométricos</h1><span>Fuerza Tendinosa Offline</span></div>
+  </div>
+  <div class="hdr-btns">
+    <button id="btnInstall" class="btn-top hidden">📲 Instalar</button>
+    <button id="btnShare" class="btn-top btn-sec">🔗 Compartir</button>
+  </div>
+</header>
+
+<div id="viewTrain">
+  <div class="tabs" id="exTabs"></div>
+  <div class="container">
+    <div class="card">
+      <div class="ex-title" id="exTitle"></div>
+      <div class="ex-sub" id="exSub"></div>
+
+      <div class="timer-box">
+        <div class="phase" id="phaseLabel">LISTO PARA INICIAR</div>
+        <div class="clock-row">
+          <button class="adj-btn" onclick="adjustTime(-5)">-5s</button>
+          <div class="clock" id="clockDisplay">00:30</div>
+          <button class="adj-btn" onclick="adjustTime(5)">+5s</button>
+        </div>
+        <div class="meta" id="metaLabel">Serie 1 de 4 • Descanso: 45s</div>
+        <div class="ctrl-row">
+          <button class="btn btn-start" id="btnStart" onclick="toggleTimer()">▶ Iniciar serie</button>
+          <button class="btn btn-stop" onclick="stopTimer()">⏹ Detener</button>
+          <button class="btn btn-reset" onclick="resetTimer()">↺</button>
+        </div>
+        <label class="prep-toggle"><input type="checkbox" id="prepCheck" checked> Cuenta atrás de 5s para colocarse</label>
+      </div>
+
+      <div class="stage">
+        <svg id="animSvg" viewBox="0 0 280 180"></svg>
+        <div class="vinetas">
+          <div class="vin" id="vin0" onclick="jumpStep(0)"><b>1. Inicio</b><span id="vTxt0"></span></div>
+          <div class="vin" id="vin1" onclick="jumpStep(1)"><b>2. Ajuste</b><span id="vTxt1"></span></div>
+          <div class="vin" id="vin2" onclick="jumpStep(2)"><b>3. Tensión</b><span id="vTxt2"></span></div>
+        </div>
+      </div>
+      <div class="tips" id="exTip"></div>
+    </div>
+  </div>
+</div>
+
+<div id="viewSched" class="container hidden">
+  <div class="card">
+    <div class="ex-title">Cronograma Semanal</div>
+    <div class="ex-sub">El tendón requiere 48–72h para sintetizar colágeno tras carga máxima.</div>
+    <table>
+      <tr><th>Día</th><th>Sesión</th><th>Movimientos</th></tr>
+      <tr><td><b>Lun</b></td><td>Carga Alta</td><td>2, 4 y 5 (15–20 min)</td></tr>
+      <tr><td><b>Mar</b></td><td>Flujo Suave</td><td>1, 3 y 6 (10 min)</td></tr>
+      <tr><td><b>Mié</b></td><td>Carga Alta</td><td>2, 4 y 5 (15–20 min)</td></tr>
+      <tr><td><b>Jue</b></td><td>Flujo Suave</td><td>1, 3 y 6 (10 min)</td></tr>
+      <tr><td><b>Vie</b></td><td>Carga Alta</td><td>2, 4 y 5 (15–20 min)</td></tr>
+      <tr><td><b>Sáb</b></td><td>Flujo Suave</td><td>1, 3 y 6 (10 min)</td></tr>
+      <tr><td><b>Dom</b></td><td>Descanso</td><td>Movilidad articular ligera</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="view30" class="container hidden">
+  <div class="card">
+    <div class="ex-title">Reto 30 Días</div>
+    <div class="ex-sub">Toca cada día al completar tu rutina (se guarda en tu teléfono).</div>
+    <div class="grid30" id="grid30"></div>
+  </div>
+</div>
+
+<footer>
+  Herramienta informativa; no constituye consejo médico. • <a href="privacy.html">Política de Privacidad</a>
+</footer>
+
+<nav class="nav-bar">
+  <button class="nav-item active" onclick="switchTab('Train',this)"><span>🥋</span>Entrenar</button>
+  <button class="nav-item" onclick="switchTab('Sched',this)"><span>📅</span>Cronograma</button>
+  <button class="nav-item" onclick="switchTab('30',this)"><span>✅</span>Reto 30d</button>
+</nav>
+
+<script>
+const EXERCISES = [
+  {id:0, short:"1. Caballo", name:"1. Postura del Caballo", sub:"Tendón rotuliano, cuádriceps y cadera", work:30, rest:45, sets:4,
+   v:["Pies anchos","Bajar cadera","Sostener 90°"],
+   tip:"Separa los pies más allá de los hombros, espalda recta y baja la cadera como sentándote en una silla invisible."},
+  {id:1, short:"2. Palmas", name:"2. Presión de Palmas", sub:"Muñecas, flexores y tendón pectoral", work:20, rest:20, sets:5,
+   v:["Palmas juntas","Codos arriba","Presión máxima"],
+   tip:"Junta las palmas frente al pecho con antebrazos paralelos al suelo y empuja una contra otra sin moverlas."},
+  {id:2, short:"3. Cielo", name:"3. Sostener el Cielo", sub:"Hombros, manguito rotador y cadena dorsal", work:30, rest:30, sets:4,
+   v:["Brazos arriba","Palmas al techo","Empuje activo"],
+   tip:"Eleva ambos brazos sobre la cabeza con palmas hacia arriba y dedos hacia adentro empujando el techo."},
+  {id:3, short:"4. Toalla", name:"4. Tracción con Toalla", sub:"Antebrazos, bíceps y agarre profundo", work:20, rest:30, sets:4,
+   v:["Sujetar toalla","Abrir codos","Tirar hacia fuera"],
+   tip:"Sujeta una toalla enrollada frente al torso y tira hacia afuera con máxima fuerza como intentando romperla."},
+  {id:4, short:"5. Garra", name:"5. Garra en Pared", sub:"Tendones flexores de dedos y antebrazo", work:20, rest:40, sets:4,
+   v:["Dedos en garra","Apoyar yemas","Empuje firme"],
+   tip:"Apoya solo las yemas de los dedos abiertos en forma de garra contra una pared y mantén tensión firme."},
+  {id:5, short:"6. Arco", name:"6. Empuje en Postura de Arco", sub:"Tendón de Aquiles, core y cadena completa", work:15, rest:30, sets:5,
+   v:["Zancada atrás","Talón clavado","Empujar pared"],
+   tip:"Pierna delantera flexionada, trasera estirada con talón al suelo. Transfiere fuerza: talón → cadera → palma."}
+];
+
+let cur = 0, mode = 'idle', timeLeft = 30, curSet = 1, timerId = null, animPhase = 0, manualStep = -1;
+let customTimes = JSON.parse(localStorage.getItem('tp_times') || '{}');
+let doneDays = JSON.parse(localStorage.getItem('tp_days') || '{}');
+
+function getWork(i){ return customTimes[i] || EXERCISES[i].work; }
+
+function beep(freq=660, dur=120){
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.frequency.value = freq; osc.connect(g); g.connect(ctx.destination);
+    osc.start(); setTimeout(()=>{osc.stop();ctx.close();}, dur);
+  }catch(e){}
+}
+
+function renderTabs(){
+  document.getElementById('exTabs').innerHTML = EXERCISES.map((e,i)=>
+    `<button class="tab ${i===cur?'active':''}" onclick="selectEx(${i})">${e.short}</button>`
+  ).join('');
+}
+
+function selectEx(i){
+  stopTimer(); cur = i; curSet = 1; mode = 'idle'; manualStep = -1;
+  timeLeft = getWork(i);
+  const e = EXERCISES[i];
+  document.getElementById('exTitle').textContent = e.name;
+  document.getElementById('exSub').textContent = e.sub;
+  document.getElementById('exTip').textContent = e.tip;
+  e.v.forEach((t,idx)=> document.getElementById('vTxt'+idx).textContent = t);
+  renderTabs(); updateUI();
+}
+
+function adjustTime(delta){
+  let nw = Math.max(5, getWork(cur) + delta);
+  customTimes[cur] = nw;
+  localStorage.setItem('tp_times', JSON.stringify(customTimes));
+  if(mode === 'idle' || mode === 'work') timeLeft = Math.max(5, timeLeft + delta);
+  updateUI();
+}
+
+function toggleTimer(){
+  if(timerId){ clearInterval(timerId); timerId = null; document.getElementById('btnStart').textContent = '▶ Reanudar'; return; }
+  if(mode === 'idle'){
+    if(document.getElementById('prepCheck').checked){ mode = 'prep'; timeLeft = 5; beep(520,100); }
+    else { mode = 'work'; timeLeft = getWork(cur); beep(880,180); }
+  }
+  document.getElementById('btnStart').textContent = '⏸ Pausar';
+  timerId = setInterval(tick, 1000);
+  updateUI();
+}
+
+function stopTimer(){
+  clearInterval(timerId); timerId = null;
+  document.getElementById('btnStart').textContent = '▶ Iniciar serie';
+}
+
+function resetTimer(){
+  stopTimer(); mode = 'idle'; curSet = 1; timeLeft = getWork(cur); updateUI();
+}
+
+function tick(){
+  timeLeft--;
+  if(mode === 'prep' && timeLeft <= 3 && timeLeft > 0) beep(520,80);
+  if(timeLeft <= 0){
+    const e = EXERCISES[cur];
+    if(mode === 'prep'){ mode = 'work'; timeLeft = getWork(cur); beep(880,220); }
+    else if(mode === 'work'){
+      beep(440,250);
+      if(curSet < e.sets){ mode = 'rest'; timeLeft = e.rest; }
+      else { stopTimer(); mode = 'done'; timeLeft = 0; }
+    } else if(mode === 'rest'){
+      curSet++; mode = 'work'; timeLeft = getWork(cur); beep(880,220);
+    }
+  }
+  updateUI();
+}
+
+function updateUI(){
+  const e = EXERCISES[cur];
+  const m = String(Math.floor(timeLeft/60)).padStart(2,'0');
+  const s = String(timeLeft%60).padStart(2,'0');
+  document.getElementById('clockDisplay').textContent = `${m}:${s}`;
+  document.getElementById('metaLabel').textContent = `Serie ${curSet} de ${e.sets} • Descanso: ${e.rest}s`;
+  const pl = document.getElementById('phaseLabel');
+  pl.className = 'phase ' + (mode==='prep'?'prep':mode==='work'?'work':mode==='rest'?'rest':'');
+  pl.textContent = mode==='prep'?'⏳ ¡COLÓCATE EN POSTURA!':mode==='work'?'🔥 TENSIÓN MÁXIMA':mode==='rest'?'😮‍💨 DESCANSO ACTIVO':mode==='done'?'✅ ¡EJERCICIO COMPLETADO!':'LISTO PARA INICIAR';
+}
+
+function jumpStep(s){ manualStep = s; }
+
+function drawAnim(){
+  animPhase += 0.04;
+  const cycle = (Math.sin(animPhase) + 1) / 2;
+  const step = manualStep >= 0 ? manualStep : (cycle < 0.33 ? 0 : cycle < 0.66 ? 1 : 2);
+  [0,1,2].forEach(i=> document.getElementById('vin'+i).classList.toggle('active', i===step));
+  const t = manualStep >= 0 ? (manualStep/2) : cycle;
+  const svg = document.getElementById('animSvg');
+  let h = `<line x1="20" y1="162" x2="260" y2="162" stroke="#334155" stroke-width="3"/>`;
+  if(cur===0){
+    const hipY = 85 + t*28, kneeX = 28 + t*14;
+    h += `<circle cx="140" cy="${hipY-48}" r="11" fill="#f8fafc"/>
+          <line x1="140" y1="${hipY-36}" x2="140" y2="${hipY}" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+          <line x1="140" y1="${hipY-24}" x2="${140-32}" y2="${hipY-10}" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="140" y1="${hipY-24}" x2="${140+32}" y2="${hipY-10}" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <polyline points="140,${hipY} ${140-kneeX},128 ${140-kneeX},160" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+          <polyline points="140,${hipY} ${140+kneeX},128 ${140+kneeX},160" fill="none" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="${140-kneeX}" cy="128" r="5" fill="#ef4444"/><circle cx="${140+kneeX}" cy="128" r="5" fill="#ef4444"/>`;
+  } else if(cur===1){
+    const elX = 35 + t*15;
+    h += `<circle cx="140" cy="40" r="12" fill="#f8fafc"/>
+          <line x1="140" y1="53" x2="140" y2="125" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="125" x2="122" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="125" x2="158" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <polyline points="140,68 ${140-elX},88 140,88" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <polyline points="140,68 ${140+elX},88 140,88" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="140" cy="88" r="${5+t*4}" fill="#ef4444"/>`;
+  } else if(cur===2){
+    const armY = 55 - t*32;
+    h += `<circle cx="140" cy="52" r="12" fill="#f8fafc"/>
+          <line x1="140" y1="65" x2="140" y2="128" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="128" x2="124" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="128" x2="156" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <polyline points="140,74 114,${armY+18} 125,${armY}" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <polyline points="140,74 166,${armY+18} 155,${armY}" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="110" y1="${armY-6}" x2="170" y2="${armY-6}" stroke="#ef4444" stroke-width="4"/>`;
+  } else if(cur===3){
+    const pull = t*16;
+    h += `<circle cx="140" cy="40" r="12" fill="#f8fafc"/>
+          <line x1="140" y1="53" x2="140" y2="125" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="125" x2="122" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="140" y1="125" x2="158" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <polyline points="140,68 ${105-pull},86 ${115-pull},86" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <polyline points="140,68 ${175+pull},86 ${165+pull},86" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <line x1="${112-pull}" y1="86" x2="${168+pull}" y2="86" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>`;
+  } else if(cur===4){
+    const lean = t*12;
+    h += `<line x1="215" y1="20" x2="215" y2="162" stroke="#64748b" stroke-width="6"/>
+          <circle cx="${135+lean}" cy="44" r="12" fill="#f8fafc"/>
+          <line x1="${135+lean}" y1="57" x2="${125+lean}" y2="120" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="${125+lean}" y1="120" x2="108" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="${125+lean}" y1="120" x2="142" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="${135+lean}" y1="72" x2="210" y2="72" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="212" cy="72" r="${5+t*3}" fill="#ef4444"/>`;
+  } else {
+    const lean = t*14;
+    h += `<line x1="220" y1="20" x2="220" y2="162" stroke="#64748b" stroke-width="6"/>
+          <circle cx="${145+lean}" cy="48" r="12" fill="#f8fafc"/>
+          <line x1="${145+lean}" y1="61" x2="${130+lean}" y2="118" stroke="#f8fafc" stroke-width="6"/>
+          <polyline points="${130+lean},118 ${168+lean},132 172,160" fill="none" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="${130+lean}" y1="118" x2="82" y2="160" stroke="#f8fafc" stroke-width="6"/>
+          <line x1="${145+lean}" y1="74" x2="216" y2="74" stroke="#38bdf8" stroke-width="5"/>
+          <circle cx="82" cy="158" r="5" fill="#ef4444"/><circle cx="216" cy="74" r="5" fill="#ef4444"/>`;
+  }
+  svg.innerHTML = h;
+  requestAnimationFrame(drawAnim);
+}
+
+function switchTab(name, el){
+  ['Train','Sched','30'].forEach(v=> document.getElementById('view'+v).classList.toggle('hidden', v!==name));
+  document.querySelectorAll('.nav-item').forEach(b=> b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function render30(){
+  let html = '';
+  for(let d=1; d<=30; d++){
+    html += `<div class="day ${doneDays[d]?'done':''}" onclick="toggleDay(${d})">Día ${d}</div>`;
+  }
+  document.getElementById('grid30').innerHTML = html;
+}
+function toggleDay(d){
+  doneDays[d] = !doneDays[d];
+  localStorage.setItem('tp_days', JSON.stringify(doneDays));
+  render30();
+}
+
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('btnInstall').classList.remove('hidden');
+});
+document.getElementById('btnInstall').onclick = async ()=>{
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt = null; }
+};
+document.getElementById('btnShare').onclick = async ()=>{
+  if(navigator.share) navigator.share({title:'TendonPro Isométricos', url:location.href});
+  else alert('Copia este enlace para compartir: ' + location.href);
+};
+
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+selectEx(0); render30(); drawAnim();
+</script>
+</body>
+</html>
